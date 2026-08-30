@@ -164,6 +164,7 @@ export async function runMultiAgentPipeline(
 }
 
 import { hasAllergenConflict } from './recipeService';
+import { RECIPES } from '@/data/mockData';
 
 export interface FoodAIResult {
   question: string;
@@ -174,26 +175,117 @@ export interface FoodAIResult {
  * Food AI Agent — answers general food, nutrition, culinary science & cooking questions conversationally.
  */
 export async function foodAI(question: string, history?: { sender: 'user' | 'assistant'; text: string }[]): Promise<FoodAIResult> {
-  const q = question.trim().toLowerCase();
+  const raw = question.trim();
+  const q = raw.toLowerCase();
+
+  // Lightweight intent detection
+  const isRecipe = /\b(how do i|how to|how do you|how|make|recipe|cook|steps|ingredients)\b/.test(q);
+  const isNutrition = /\b(calorie|calories|protein|fat|carb|carbohydrate|kcal|nutrition)\b/.test(q);
+  const isSubstitute = /\b(substitute|replace|instead of|swap)\b/.test(q);
+  const isRecommend = /\b(suggest|recommend|what should i|ideas|healthy options|suggest a)\b/.test(q);
+
   let answer = '';
 
-  if (q.includes('protein') && q.includes('egg')) {
-    answer = 'Two large eggs contain approximately 12 grams of high-quality protein (6g per egg), along with essential vitamins like B12, choline, and healthy fats.';
-  } else if (q.includes('protein')) {
-    answer = 'High protein sources include chicken breast (31g/100g), eggs (6g each), paneer/cottage cheese (18g/100g), tofu (10g/100g), lentils (9g/100g cooked), and Greek yogurt (10g/100g).';
-  } else if (q.includes('calorie') || q.includes('calories')) {
-    answer = 'Caloric intake depends on your goals: an average adult needs 2000-2400 kcal/day for maintenance. Whole foods with balanced protein and fiber help keep satiety high.';
-  } else if (q.includes('substitute') || q.includes('replace')) {
-    answer = 'Common healthy swaps: Greek yogurt for sour cream or mayo, olive oil for margarine, zucchini noodles or quinoa for refined pasta, and honey/maple syrup for white sugar.';
-  } else if (q.includes('why') && history && history.length > 0) {
-    const last = history[history.length - 1]?.text || '';
-    answer = `Continuing from our discussion ("${last.slice(0, 40)}..."): cooking techniques like preheating or resting meat allow protein fibers to relax and preserve internal moisture, producing tender and flavorful results.`;
-  } else {
-    answer = `Regarding "${question}": focusing on fresh ingredients, balanced macro-nutrients (protein, complex carbs, healthy fats), and mindful seasoning elevates both flavor and nutritional value!`;
+  // 1) Recipe intent: try to find local recipe matches and return structured ingredients + steps
+  if (isRecipe) {
+    // Try exact or partial matches in local RECIPES
+    const candidates = RECIPES.filter((r) => {
+      const name = r.name.toLowerCase();
+      return name.includes(q) || r.tags.some((t) => t.toLowerCase().includes(q)) || r.cuisine.toLowerCase().includes(q);
+    });
+
+    // If none found, try matching by key noun (e.g., 'biryani' in 'how do i make chicken biryani')
+    let final = candidates;
+    if (final.length === 0) {
+      const nounMatch = raw.match(/([a-zA-Z ]{3,})$/);
+      if (nounMatch) {
+        const noun = nounMatch[1].trim().toLowerCase();
+        final = RECIPES.filter((r) => r.name.toLowerCase().includes(noun) || r.tags.some((t) => t.toLowerCase().includes(noun)));
+      }
+    }
+
+    if (final.length > 0) {
+      const pick = final[0];
+      // Build a clear recipe response
+      const ingredientsList = pick.ingredients.map((i) => `- ${i.emoji || ''} ${i.name}${i.amount ? ` — ${i.amount}` : ''}`);
+      const stepsList = pick.steps.map((s, idx) => `${idx + 1}. ${s.title}: ${s.instruction}`);
+      answer = `Recipe: ${pick.name}\n\nIngredients:\n${ingredientsList.join('\n')}\n\nTime: ${pick.timeMinutes || 'N/A'} minutes • Servings: ${pick.servings || 'N/A'}\n\nSteps:\n${stepsList.join('\n\n')}`;
+    } else {
+      // Generic structured recipe guidance when no local recipe is found
+      answer = `Here's a simple plan to make ${raw.replace(/\?$/, '')}:\n1) Prepare and measure ingredients (protein, aromatics, starch).\n2) Sear/brown main proteins or aromatics.\n3) Add liquids/spices and simmer as required.\n4) Combine with starches and finish with seasoning and garnish.\nIf you'd like, provide the main ingredient and I can give a step-by-step recipe.`;
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    return { question: raw, answer };
   }
 
-  await new Promise((resolve) => setTimeout(resolve, 350));
-  return { question, answer };
+  // 2) Nutrition intent
+  if (isNutrition) {
+    // Try some quick lookups for common items
+    const lookup: Record<string, string> = {
+      avocado: 'One medium avocado (~150g) contains roughly 240 kcal, 3g protein, 12g carbs, and 22g fat (mostly healthy monounsaturated fats).',
+      egg: 'One large egg contains ~70 kcal, 6g protein, 5g fat, and important micronutrients like choline and B12.',
+      chicken: '100g cooked chicken breast has ~165 kcal and ~31g protein.',
+      banana: 'One medium banana (~118g) has ~105 kcal and ~1.3g protein.',
+    };
+    for (const k of Object.keys(lookup)) {
+      if (q.includes(k)) {
+        answer = lookup[k];
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        return { question: raw, answer };
+      }
+    }
+
+    answer = 'Caloric and macronutrient values vary by portion size and preparation. Give me a specific food and portion and I can estimate calories and macronutrients.';
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    return { question: raw, answer };
+  }
+
+  // 3) Substitution intent
+  if (isSubstitute) {
+    // Lightweight substitution suggestions
+    const subs: Record<string, string[]> = {
+      egg: ['Applesauce (1/4 cup per egg) — good for cakes', 'Flaxseed meal + water (1 tbsp flax + 3 tbsp water)'],
+      butter: ['Olive oil', 'Coconut oil', 'Ghee'],
+      milk: ['Almond milk', 'Oat milk', 'Soy milk'],
+    };
+    for (const k of Object.keys(subs)) {
+      if (q.includes(k)) {
+        answer = `Substitutes for ${k}: ${subs[k].join(', ')}.`;
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        return { question: raw, answer };
+      }
+    }
+
+    answer = 'Tell me the ingredient you want to replace and I can suggest practical substitutes and how they affect texture and flavor.';
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    return { question: raw, answer };
+  }
+
+  // 4) Recommendation intent
+  if (isRecommend) {
+    // If user asks for healthy suggestions, prefer recipes tagged 'Healthy'
+    const healthy = RECIPES.filter((r) => (r.tags || []).some((t) => t.toLowerCase().includes('healthy')));
+    const top = healthy.length ? healthy.slice(0, 4) : RECIPES.slice(0, 4);
+    answer = `Here are some suggestions:\n${top.map((t) => `- ${t.name} (${t.timeMinutes} min)`).join('\n')}`;
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    return { question: raw, answer };
+  }
+
+  // 5) Fallback: try simple keyword-based answers (more specific than previous generic fallback)
+  if (q.includes('protein')) {
+    answer = 'Good vegetarian protein sources: lentils, chickpeas, paneer, tofu, Greek yogurt, tempeh, and edamame.';
+  } else if (q.includes('calorie') || q.includes('calories')) {
+    answer = 'Give me a specific food item and portion and I can estimate calories and macronutrients.';
+  } else if (q.includes('why') && history && history.length > 0) {
+    const last = history[history.length - 1]?.text || '';
+    answer = `Continuing from our discussion ("${last.slice(0, 40)}..."): cooking techniques like preheating or resting meat allow protein fibers to relax and preserve internal moisture.`;
+  } else {
+    answer = `Regarding "${raw}": focus on clear goals (what you want to make or learn) and I can provide a targeted answer — e.g., a recipe, nutrition facts, or substitution suggestions.`;
+  }
+
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  return { question: raw, answer };
 }
 
 export interface ChefNovaResult {
