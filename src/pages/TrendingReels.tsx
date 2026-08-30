@@ -65,7 +65,7 @@ export default function TrendingReels() {
               Instagram &amp; Facebook Feeds
             </span>
           </div>
-          <h1 className="font-display text-3xl sm:text-5xl font-semibold text-forest-900">
+          <h1 className="font-display text-3xl sm:text-5xl font-semibold text-forest-900 dark:text-cream-50">
             Trending Viral Recipes
           </h1>
           <p className="mt-2 text-forest-600 text-base sm:text-lg max-w-2xl">

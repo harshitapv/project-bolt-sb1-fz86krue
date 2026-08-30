@@ -59,7 +59,7 @@ export default function RecipeCard({ recipe, onSave, saved, index = 0 }: RecipeC
 
       <div className="p-5">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="font-display text-lg font-semibold text-forest-800 leading-tight">
+          <h3 className="font-display text-lg font-semibold text-forest-800 dark:text-cream-50 leading-tight">
             {recipe.emoji} {recipe.name}
           </h3>
         </div>

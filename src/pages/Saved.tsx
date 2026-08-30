@@ -25,7 +25,7 @@ export default function Saved() {
   return (
     <div className="container-max section-pad py-10 sm:py-14">
       <div className="text-center max-w-2xl mx-auto animate-fade-up">
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-forest-900">Your Saved Recipes</h1>
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-forest-900 dark:text-cream-50">Your Saved Recipes</h1>
         <p className="mt-2 text-forest-600">Your personal collection of meals worth making again.</p>
       </div>
 

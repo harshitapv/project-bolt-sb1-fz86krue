@@ -95,7 +95,7 @@ export default function Onboarding() {
           <div className="inline-grid place-items-center w-12 h-12 rounded-2xl bg-forest-500 text-white shadow-soft mb-3">
             <ChefHat className="w-6 h-6" />
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-forest-900">
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-forest-900 dark:text-cream-50">
             Personalize Your Kitchen
           </h1>
           <p className="mt-2 text-forest-600 text-sm sm:text-base">
