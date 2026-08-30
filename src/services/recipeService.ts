@@ -1,4 +1,4 @@
-import type { Recipe, Preferences, RecipeIngredient, RecipeStep, Substitution, NutritionInfo } from '../types';
+import type { Recipe, Preferences, RecipeIngredient, RecipeStep, Substitution, NutritionInfo, UserProfile } from '../types';
 
 const THEMEALDB_BASE = 'https://www.themealdb.com/api/json/v1/1';
 
@@ -654,9 +654,10 @@ export async function searchRecipesByFoodName(
         const response = await fetch(`${THEMEALDB_BASE}/search.php?s=${encodeURIComponent(cleanQ)}`);
         if (response.ok) {
           const data = await response.json();
-          if (data?.meals) {
+            if (data?.meals) {
             const fetched = data.meals.map((m: any) => convertTheMealDBToRecipe(m, [cleanQ]));
-            candidates = [...candidates, ...fetched];
+            // Replace local candidates with fetched remote results for direct name searches
+            candidates = fetched;
           }
         }
       } catch (err) {
@@ -688,7 +689,7 @@ export async function searchRecipesByFoodName(
   }
 
   // 5. Ranking (Prefer exact name matches, high match scores, and user favorite cuisines)
-  const favCuisines = (userProfile?.favouriteCuisines || []).map((c) => c.toLowerCase());
+  const favCuisines = (userProfile?.favouriteCuisines || []).map((c: string) => c.toLowerCase());
   return candidates.sort((a, b) => {
     const aExact = a.name.toLowerCase().includes(cleanQ) ? 20 : 0;
     const bExact = b.name.toLowerCase().includes(cleanQ) ? 20 : 0;
