@@ -654,10 +654,21 @@ export async function searchRecipesByFoodName(
         const response = await fetch(`${THEMEALDB_BASE}/search.php?s=${encodeURIComponent(cleanQ)}`);
         if (response.ok) {
           const data = await response.json();
-            if (data?.meals) {
+          if (data?.meals) {
             const fetched = data.meals.map((m: any) => convertTheMealDBToRecipe(m, [cleanQ]));
-            // Replace local candidates with fetched remote results for direct name searches
-            candidates = fetched;
+            // If the name search returned multiple relevant meals, prefer them.
+            if (fetched.length > 1) {
+              candidates = fetched;
+            } else {
+              // If name search returned 0 or 1 result, try an ingredient-based search
+              // which often yields multiple relevant dishes for single-word queries.
+              const byIngredient = await searchRecipesByIngredients([cleanQ], preferences);
+              if (byIngredient && byIngredient.length > 0) {
+                candidates = byIngredient;
+              } else {
+                candidates = fetched;
+              }
+            }
           }
         }
       } catch (err) {
