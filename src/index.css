@@ -1,0 +1,89 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-cream-50 text-forest-900 font-sans transition-colors duration-200;
+    line-height: 1.6;
+  }
+  html.dark body {
+    @apply bg-forest-950 text-cream-50;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display;
+    line-height: 1.15;
+  }
+  *:focus-visible {
+    @apply outline-none ring-2 ring-forest-500 ring-offset-2 ring-offset-cream-50 rounded-lg;
+  }
+  html.dark *:focus-visible {
+    @apply ring-amber-400 ring-offset-forest-950;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-200 active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn-primary {
+    @apply btn bg-forest-500 text-white px-6 py-3 hover:bg-forest-600 shadow-soft hover:shadow-card;
+  }
+  html.dark .btn-primary {
+    @apply bg-amber-400 text-forest-950 hover:bg-amber-300;
+  }
+  .btn-secondary {
+    @apply btn bg-white text-forest-700 px-6 py-3 border border-forest-100 hover:border-forest-300 shadow-soft;
+  }
+  html.dark .btn-secondary {
+    @apply bg-forest-900 text-cream-50 border-white/15 hover:bg-forest-800;
+  }
+  .btn-ghost {
+    @apply btn text-forest-600 px-4 py-2 hover:bg-forest-50;
+  }
+  html.dark .btn-ghost {
+    @apply text-cream-50/80 hover:bg-white/10;
+  }
+  .card {
+    @apply bg-white rounded-3xl shadow-card border border-forest-50/60 transition-colors duration-200;
+  }
+  html.dark .card {
+    @apply bg-forest-900 border-white/10 text-cream-50 shadow-none;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium bg-forest-50 text-forest-700 border border-forest-100;
+  }
+  html.dark .chip {
+    @apply bg-white/10 text-cream-50 border-white/10;
+  }
+  .input-field {
+    @apply w-full rounded-2xl border border-forest-100 bg-white px-4 py-3 text-forest-900 placeholder:text-forest-300 focus:border-forest-400 transition;
+  }
+  html.dark .input-field {
+    @apply bg-forest-900 border-white/15 text-white placeholder:text-cream-50/40 focus:border-amber-400/50;
+  }
+  .section-pad {
+    @apply px-4 sm:px-6 lg:px-8;
+  }
+  .container-max {
+    @apply max-w-6xl mx-auto;
+  }
+}
+
+html.dark select {
+  @apply bg-forest-900 text-white border-white/15;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #dcf0d2; border-radius: 9999px; }
+html.dark ::-webkit-scrollbar-thumb { background: #1b3d2b; }
+::-webkit-scrollbar-thumb:hover { background: #bce0ac; }
+html.dark ::-webkit-scrollbar-thumb:hover { background: #27523b; }
+
